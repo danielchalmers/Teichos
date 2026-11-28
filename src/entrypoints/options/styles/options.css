@@ -537,6 +537,10 @@ form {
   gap: 6px;
 }
 
+.form-row[hidden] {
+  display: none;
+}
+
 .required-marker {
   color: var(--danger-text);
   font-weight: 600;

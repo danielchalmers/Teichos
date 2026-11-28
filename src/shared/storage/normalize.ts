@@ -170,13 +170,19 @@ function normalizeGroups(groups: readonly FilterGroup[] | undefined): FilterGrou
   const usableGroups = asArray(groups).filter(
     (group) => isObject(group) && typeof group.id === 'string'
   );
-  return (usableGroups.length > 0 ? usableGroups : [createDefaultGroup()]).map((group) => ({
-    ...group,
-    name: typeof group.name === 'string' ? group.name : '',
-    is24x7: group.is24x7 === true,
-    schedules: asArray(group.schedules).filter(isValidSchedule),
-    enabled: typeof group.enabled === 'boolean' ? group.enabled : true,
-  }));
+  return (usableGroups.length > 0 ? usableGroups : [createDefaultGroup()]).map(
+    ({ blockPageMessage, ...group }) => ({
+      ...group,
+      name: typeof group.name === 'string' ? group.name : '',
+      is24x7: group.is24x7 === true,
+      schedules: asArray(group.schedules).filter(isValidSchedule),
+      enabled: typeof group.enabled === 'boolean' ? group.enabled : true,
+      // A blank message would replace the standard sentence with nothing, so it is dropped.
+      ...(typeof blockPageMessage === 'string' && blockPageMessage.trim() !== ''
+        ? { blockPageMessage: blockPageMessage.trim() }
+        : {}),
+    })
+  );
 }
 
 export function normalizeStoredData(raw: LegacyStorageData | undefined): StorageData {

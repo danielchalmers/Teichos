@@ -118,6 +118,64 @@ test('renders the blocked url and responsible filter from block id state', async
   await expect(page.locator('#other-filters')).toBeHidden();
 });
 
+test('shows the message of the group whose filter blocked the page', async ({
+  extensionPage,
+  page,
+}) => {
+  const standardMessage = 'This page has been blocked by Teichos based on your filter settings.';
+  // 00:00–23:59 includes its end minute, so this group is active whenever the test runs.
+  const allDayGroup = {
+    id: 'all-day-group',
+    name: 'All day',
+    schedules: [{ daysOfWeek: [0, 1, 2, 3, 4, 5, 6], startTime: '00:00', endTime: '23:59' }],
+    is24x7: false,
+    enabled: true,
+    blockPageMessage: 'Back to work.',
+  };
+  const plainGroup = { id: 'plain-group', name: 'Plain', schedules: [], is24x7: true };
+  const filter = (id: string, groupId: string, expiresAt?: number) => ({
+    id,
+    pattern: `${id}.example.test`,
+    groupId,
+    enabled: true,
+    matchMode: 'domain' as const,
+    ...(expiresAt ? { expiresAt } : {}),
+  });
+
+  await page.goto(extensionPage(PAGES.OPTIONS));
+  await seedStorage(
+    page,
+    createStorageData({
+      groups: [{ ...defaultGroup, blockPageMessage: 'Not now.' }, allDayGroup, plainGroup],
+      filters: [
+        filter('work', allDayGroup.id),
+        filter('quick', defaultGroup.id, Date.now() + 30 * 60_000),
+        filter('plain', plainGroup.id),
+      ],
+    })
+  );
+  const message = page.locator('#block-message');
+
+  // The message replaces the standard sentence under the heading, before Learn more.
+  await expectBlocked(page, 'https://work.example.test/');
+  await expect(message).toHaveText('Back to work.');
+  await expect(message).toBeVisible();
+  await expect(page.locator('#block-extras')).toBeHidden();
+
+  // A temporary block ignores its group's schedule, but sits in the default group and says its
+  // message.
+  await expectBlocked(page, 'https://quick.example.test/');
+  await expect(message).toHaveText('Not now.');
+
+  // A group with no message keeps the standard sentence, as does the preview's sample group.
+  await expectBlocked(page, 'https://plain.example.test/');
+  await expect(message).toHaveText(standardMessage);
+  await expect(message).toBeVisible();
+  await page.goto(`${extensionPage(PAGES.BLOCKED)}?preview=1`);
+  await expect(message).toHaveText(standardMessage);
+  await expect(message).toBeVisible();
+});
+
 test('names an unnamed filter once, by its pattern', async ({ extensionPage, page }) => {
   await page.goto(extensionPage(PAGES.OPTIONS));
   await seedStorage(

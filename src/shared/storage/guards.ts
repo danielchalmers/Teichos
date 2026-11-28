@@ -83,6 +83,7 @@ export function isValidGroup(value: unknown): value is FilterGroup {
     typeof value['name'] === 'string' &&
     typeof value['is24x7'] === 'boolean' &&
     isOptionalBoolean(value['enabled']) &&
+    isOptionalString(value['blockPageMessage']) &&
     Array.isArray(value['schedules']) &&
     value['schedules'].every(isValidSchedule)
   );

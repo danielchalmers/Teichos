@@ -403,6 +403,23 @@ describe('storage', () => {
       expect(data.whitelist).toEqual([]);
     });
 
+    it("keeps a group's block page message, trimmed, and drops one with nothing to show", () => {
+      const data = normalizeStoredData({
+        groups: [
+          { ...createDefaultGroup(), blockPageMessage: '  Back to work.  ' },
+          { id: 'blank', name: 'Blank', is24x7: true, schedules: [], blockPageMessage: '   ' },
+          { id: 'number', name: 'Number', is24x7: true, schedules: [], blockPageMessage: 42 },
+        ],
+        filters: [],
+        whitelist: [],
+      } as unknown as LegacyStorageData);
+
+      expect(data.groups[0]?.blockPageMessage).toBe('Back to work.');
+      // A blank message would replace the standard sentence with nothing.
+      expect(data.groups[1]).not.toHaveProperty('blockPageMessage');
+      expect(data.groups[2]).not.toHaveProperty('blockPageMessage');
+    });
+
     it('trims surrounding whitespace from non-regex patterns', () => {
       const data = normalizeStoredData({
         groups: [createDefaultGroup()],

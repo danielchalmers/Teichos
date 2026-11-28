@@ -1173,13 +1173,12 @@ function renderGroup(
   groupToggleInput.setAttribute('aria-label', `Toggle group ${group.name}`);
 
   // The switch stays the last control, so it lines up with every other switch on the page.
+  // Every group can be edited, the default one for its block page message only.
   const actions = querySelector<HTMLElement>('[data-role="group-actions"]', groupElement);
-  if (!isDefault) {
-    const editButton = cloneTemplate<HTMLButtonElement>('options-group-edit-button-template');
-    editButton.dataset['groupId'] = group.id;
-    setIconButtonLabel(editButton, `Edit group ${group.name}`);
-    actions.prepend(editButton);
-  }
+  const editButton = cloneTemplate<HTMLButtonElement>('options-group-edit-button-template');
+  editButton.dataset['groupId'] = group.id;
+  setIconButtonLabel(editButton, `Edit group ${group.name}`);
+  actions.prepend(editButton);
 
   const filterList = querySelector<HTMLElement>('[data-role="filter-list"]', groupElement);
   const whitelistList = querySelector<HTMLElement>('[data-role="whitelist-list"]', groupElement);
@@ -1692,27 +1691,51 @@ function openGroupModal(groupId?: string, fallbackTrigger: HTMLElement | null = 
     const form = getElementByIdOrNull<HTMLFormElement>('group-form');
     const schedulesContainer = getElementByIdOrNull('schedules-container');
     const is24x7Checkbox = getElementByIdOrNull<HTMLInputElement>('group-24x7');
+    const nameInput = getElementByIdOrNull<HTMLInputElement>('group-name');
+    const messageInput = getElementByIdOrNull<HTMLInputElement>('group-message');
+    const nameRow = getElementByIdOrNull('group-name-row');
+    const is24x7Row = getElementByIdOrNull('group-24x7-row');
+    const subtitle = getElementByIdOrNull('group-modal-subtitle');
     const deleteButton = getElementByIdOrNull<HTMLButtonElement>('delete-group');
 
-    if (!modal || !title || !form || !schedulesContainer || !is24x7Checkbox) return;
+    if (
+      !modal ||
+      !title ||
+      !form ||
+      !schedulesContainer ||
+      !is24x7Checkbox ||
+      !nameInput ||
+      !messageInput ||
+      !nameRow ||
+      !is24x7Row ||
+      !subtitle
+    ) {
+      return;
+    }
+
+    const group = groupId ? data?.groups.find((g) => g.id === groupId) : undefined;
+    // The default group's name and schedule are fixed, so its dialog offers only its message. It
+    // is filled in like any other group's, so saving keeps what the dialog doesn't show.
+    const isDefault = groupId === DEFAULT_GROUP_ID;
+    if (isDefault && !group) return;
 
     form.reset();
     clearDialogError('group-error');
     hideDeleteConfirm('group');
     title.textContent = groupId ? 'Edit group' : 'New group';
+    subtitle.textContent = isDefault && group ? group.name : '';
+    subtitle.hidden = !isDefault;
+    nameRow.hidden = isDefault;
+    is24x7Row.hidden = isDefault;
     if (deleteButton) {
-      const allowDelete = Boolean(groupId && groupId !== DEFAULT_GROUP_ID);
+      const allowDelete = Boolean(groupId && !isDefault);
       deleteButton.hidden = !allowDelete;
       deleteButton.disabled = !allowDelete;
     }
 
-    const group =
-      groupId && groupId !== DEFAULT_GROUP_ID
-        ? data?.groups.find((g) => g.id === groupId)
-        : undefined;
     if (group) {
-      const nameInput = getElementByIdOrNull<HTMLInputElement>('group-name');
-      if (nameInput) nameInput.value = group.name;
+      nameInput.value = group.name;
+      messageInput.value = group.blockPageMessage ?? '';
       is24x7Checkbox.checked = group.is24x7;
       temporarySchedules = group.schedules.map((s) => ({
         daysOfWeek: [...s.daysOfWeek],
@@ -1720,11 +1743,11 @@ function openGroupModal(groupId?: string, fallbackTrigger: HTMLElement | null = 
         endTime: s.endTime,
       }));
     }
-    schedulesContainer.hidden = group?.is24x7 ?? false;
+    schedulesContainer.hidden = isDefault || (group?.is24x7 ?? false);
     renderSchedules();
 
     modal.classList.add('active');
-    activateModal(modal, '#group-name', fallbackTrigger);
+    activateModal(modal, isDefault ? '#group-message' : '#group-name', fallbackTrigger);
   });
 }
 
@@ -1787,11 +1810,15 @@ async function handleGroupSubmit(e: Event): Promise<void> {
     return;
   }
 
+  const blockPageMessage =
+    getElementByIdOrNull<HTMLInputElement>('group-message')?.value.trim() ?? '';
   const group: FilterGroup = {
     id: currentEditingGroupId ?? generateId(),
     name,
     is24x7,
     schedules: is24x7 ? [] : temporarySchedules,
+    // Blank means the standard sentence, which is what a group without the field shows.
+    ...(blockPageMessage ? { blockPageMessage } : {}),
   };
 
   try {

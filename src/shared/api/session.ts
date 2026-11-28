@@ -244,6 +244,9 @@ function normalizeBlockedGroupSnapshot(value: unknown): BlockedGroupSnapshot | u
     is24x7: candidate.is24x7,
     enabled: typeof candidate.enabled === 'boolean' ? candidate.enabled : true,
     schedules: schedules.filter((schedule): schedule is TimeSchedule => Boolean(schedule)),
+    ...(typeof candidate.blockPageMessage === 'string'
+      ? { blockPageMessage: candidate.blockPageMessage }
+      : {}),
   };
 }
 

@@ -16,7 +16,7 @@ Teichos is a free, open-source website blocker for Chrome and other Chromium bro
 - **Exceptions.** Keep the pages you still need, like a specific playlist on an otherwise blocked YouTube.
 - **Blocks from the popup.** Block the site you're on without opening Settings: with no end, in the group of your choice, or as a temporary block that expires on its own.
 - **Snooze.** Pause all filtering for a set time when you genuinely need a break.
-- **A calm block page.** See which filter caught the page, and continue anyway when you really mean to. It's a speed bump, not a brick wall.
+- **A calm block page.** Give each group a message of its own to show there. See which filter caught the page, and continue anyway when you really mean to. It's a speed bump, not a brick wall.
 - **Private & synced.** Settings sync through your browser profile. There's no account, no analytics, and no third-party servers ([privacy policy](PRIVACY_POLICY.md)).
 
 ## Get Teichos

@@ -74,6 +74,7 @@ async function init(): Promise<void> {
  */
 async function renderPage(): Promise<void> {
   const state = await getBlockedPageState();
+  renderMessage(state);
   renderTitle(state);
   renderPreviewNote();
   renderBlockedUrl(state);
@@ -391,6 +392,28 @@ async function handleContinue(): Promise<void> {
 }
 
 /**
+ * The sentence under the heading: the message of the group whose filter blocked the page, or the
+ * standard one. A temporary block sits in the default group, so it shows that group's message.
+ * The sentence stays hidden until now, so it never changes in front of the reader.
+ */
+function renderMessage(state: BlockedPageViewModel): void {
+  const messageElement = getElementByIdOrNull('block-message');
+  if (!messageElement) {
+    return;
+  }
+
+  const groupMessage = state.state?.group?.blockPageMessage?.trim();
+  if (groupMessage) {
+    messageElement.textContent = groupMessage;
+  }
+  revealMessage();
+}
+
+function revealMessage(): void {
+  getElementByIdOrNull('block-message')?.removeAttribute('data-pending');
+}
+
+/**
  * The preview looks like a real block, so it says it uses sample data. The note sits outside the
  * collapsible details so it shows before Learn more is clicked.
  */
@@ -608,4 +631,6 @@ function isFilterMatchMode(value: unknown): value is FilterMatchMode {
 // Initialize on load
 void init().catch((error: unknown) => {
   console.error('Failed to initialize blocked page:', error);
+  // Whatever failed, the page still says why it is here.
+  revealMessage();
 });
