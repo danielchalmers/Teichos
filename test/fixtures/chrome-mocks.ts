@@ -72,6 +72,7 @@ interface ChromeMock {
     id: string;
     lastError?: { message: string };
     getURL: ReturnType<typeof vi.fn>;
+    getManifest: ReturnType<typeof vi.fn>;
     openOptionsPage: ReturnType<typeof vi.fn>;
     sendMessage: ReturnType<typeof vi.fn>;
     onMessage: {
@@ -82,12 +83,20 @@ interface ChromeMock {
       addListener: ReturnType<typeof vi.fn>;
       removeListener: ReturnType<typeof vi.fn>;
     };
+    onStartup: {
+      addListener: ReturnType<typeof vi.fn>;
+      removeListener: ReturnType<typeof vi.fn>;
+    };
   };
   extension: {
     inIncognitoContext: boolean;
   };
   action: {
     getUserSettings: ReturnType<typeof vi.fn>;
+    setBadgeText: ReturnType<typeof vi.fn>;
+    setBadgeBackgroundColor: ReturnType<typeof vi.fn>;
+    setBadgeTextColor: ReturnType<typeof vi.fn>;
+    setTitle: ReturnType<typeof vi.fn>;
     onUserSettingsChanged: {
       addListener: ReturnType<typeof vi.fn>;
       removeListener: ReturnType<typeof vi.fn>;
@@ -232,6 +241,7 @@ export function createChromeMock(): ChromeMock {
       id: 'test-extension-id',
       lastError: undefined,
       getURL: vi.fn((path: string) => `chrome-extension://test-extension-id/${path}`),
+      getManifest: vi.fn(() => ({ name: 'Teichos: Website Blocker' })),
       openOptionsPage: vi.fn((callback?: () => void) => {
         callback?.();
       }),
@@ -244,12 +254,20 @@ export function createChromeMock(): ChromeMock {
         addListener: vi.fn(),
         removeListener: vi.fn(),
       },
+      onStartup: {
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+      },
     },
     extension: {
       inIncognitoContext: false,
     },
     action: {
       getUserSettings: vi.fn(() => Promise.resolve({ isOnToolbar: false })),
+      setBadgeText: vi.fn(() => Promise.resolve()),
+      setBadgeBackgroundColor: vi.fn(() => Promise.resolve()),
+      setBadgeTextColor: vi.fn(() => Promise.resolve()),
+      setTitle: vi.fn(() => Promise.resolve()),
       onUserSettingsChanged: {
         addListener: vi.fn(),
         removeListener: vi.fn(),

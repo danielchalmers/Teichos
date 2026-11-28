@@ -1,7 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { isToolbarIconPinned, onToolbarIconPinChange } from '../../../src/shared/api/action';
+import {
+  isToolbarIconPinned,
+  onToolbarIconPinChange,
+  showSnoozeOnToolbarIcon,
+  SNOOZE_BADGE,
+} from '../../../src/shared/api/action';
+import { formatUntil } from '../../../src/shared/utils/schedules';
 import { getChromeMock } from '../../fixtures/chrome-mocks';
+
+const NAME = 'Teichos: Website Blocker';
+const NOW = new Date('2025-01-15T10:30:00Z').getTime();
 
 describe('shared/api/action', () => {
   it.each([
@@ -50,5 +59,43 @@ describe('shared/api/action', () => {
     } finally {
       action.onUserSettingsChanged = onUserSettingsChanged;
     }
+  });
+
+  it('marks the toolbar icon with a badge and the end of a snooze', async () => {
+    const { action } = getChromeMock();
+    const until = NOW + 45 * 60_000;
+
+    await showSnoozeOnToolbarIcon({ active: true, until }, NOW);
+
+    expect(action.setBadgeText).toHaveBeenCalledWith({ text: 'zz' });
+    expect(action.setBadgeBackgroundColor).toHaveBeenCalledWith({ color: SNOOZE_BADGE.color });
+    expect(action.setBadgeTextColor).toHaveBeenCalledWith({ color: SNOOZE_BADGE.textColor });
+    expect(action.setTitle).toHaveBeenCalledWith({
+      title: `${NAME} · Snoozed ${formatUntil(until, NOW)}`,
+    });
+  });
+
+  it('says a snooze with no end lasts until it is resumed', async () => {
+    const { action } = getChromeMock();
+
+    await showSnoozeOnToolbarIcon({ active: true }, NOW);
+
+    expect(action.setBadgeText).toHaveBeenCalledWith({ text: 'zz' });
+    expect(action.setTitle).toHaveBeenCalledWith({
+      title: `${NAME} · Snoozed until you resume it`,
+    });
+  });
+
+  it.each([
+    { label: 'no snooze', snooze: { active: false } },
+    { label: 'a snooze that has run out', snooze: { active: true, until: NOW - 1 } },
+  ])('restores the plain toolbar icon for $label', async ({ snooze }) => {
+    const { action } = getChromeMock();
+
+    await showSnoozeOnToolbarIcon(snooze, NOW);
+
+    expect(action.setBadgeText).toHaveBeenCalledWith({ text: '' });
+    expect(action.setTitle).toHaveBeenCalledWith({ title: NAME });
+    expect(action.setBadgeBackgroundColor).not.toHaveBeenCalled();
   });
 });

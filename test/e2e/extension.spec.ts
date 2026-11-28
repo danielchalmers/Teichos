@@ -6,6 +6,7 @@ import {
   defaultGroup,
   expectBlocked,
   expectOnBlockedPage,
+  openPopup,
   readStorage,
   seedStorage,
   showBlockPageDetails,
@@ -76,6 +77,51 @@ test('names the extension in the toolbar button tooltip', async ({ extensionPage
   const tooltip = await page.evaluate(() => chrome.action.getTitle({}));
   expect(tooltip).toBe('Teichos: Website Blocker');
   expect(tooltip).toBe(await page.evaluate(() => chrome.runtime.getManifest().name));
+});
+
+test('marks the toolbar icon while filtering is snoozed', async ({ extensionPage, page }) => {
+  const name = 'Teichos: Website Blocker';
+  const toolbarIcon = (): Promise<{ badge: string; tooltip: string }> =>
+    page.evaluate(async () => ({
+      badge: await chrome.action.getBadgeText({}),
+      tooltip: await chrome.action.getTitle({}),
+    }));
+  await page.goto(extensionPage(PAGES.OPTIONS));
+  await waitForOptionsReady(page);
+  expect(await toolbarIcon()).toEqual({ badge: '', tooltip: name });
+
+  // A snooze from the popup marks the icon, and the tooltip says when it ends.
+  const popupPage = await openPopup(extensionPage, page);
+  await popupPage.locator('#open-snooze').click();
+  await popupPage.getByRole('button', { name: '15m' }).click();
+  await expect.poll(toolbarIcon).toEqual({
+    badge: 'zz',
+    tooltip: expect.stringMatching(
+      /^Teichos: Website Blocker · Snoozed until \d{1,2}:\d{2}\s?[AP]M$/
+    ),
+  });
+  expect(await page.evaluate(() => chrome.action.getBadgeBackgroundColor({}))).toEqual([
+    0x00, 0x7b, 0xad, 0xff,
+  ]);
+
+  // Resuming takes the mark away.
+  await popupPage.locator('#open-snooze').click();
+  await popupPage.getByRole('button', { name: 'Resume filtering' }).click();
+  await expect.poll(toolbarIcon).toEqual({ badge: '', tooltip: name });
+
+  // A snooze with no end, as from another device through sync, is marked too.
+  await seedStorage(page, createStorageData({ snooze: { active: true } }));
+  await expect.poll(toolbarIcon).toEqual({
+    badge: 'zz',
+    tooltip: `${name} · Snoozed until you resume it`,
+  });
+
+  // A snooze that runs out takes its mark with it.
+  await seedStorage(
+    page,
+    createStorageData({ snooze: { active: true, until: Date.now() + 2_000 } })
+  );
+  await expect.poll(toolbarIcon, { timeout: 15_000 }).toEqual({ badge: '', tooltip: name });
 });
 
 test('keeps the block page out of reach of websites', async ({ extensionPage, page }) => {

@@ -1,7 +1,9 @@
 /**
- * Keeps snooze alarm state in sync with stored snooze settings.
+ * Keeps the snooze alarm, the session copy of the snooze and the toolbar icon in sync with stored
+ * snooze settings.
  */
 
+import { showSnoozeOnToolbarIcon } from '../shared/api/action';
 import { setSessionSnooze } from '../shared/api/session';
 import { updateData } from '../shared/api/storage';
 import { ALARMS } from '../shared/constants';
@@ -41,7 +43,7 @@ async function syncSnoozeFromStorage(): Promise<void> {
     isSnoozeExpired(current.snooze) ? { ...current, snooze: INACTIVE_SNOOZE } : current
   );
   syncAlarmFromSnooze(data.snooze);
-  await setSessionSnooze(data.snooze);
+  await Promise.all([setSessionSnooze(data.snooze), showSnoozeOnToolbarIcon(data.snooze)]);
 }
 
 function queueSnoozeSync(): void {
@@ -69,6 +71,12 @@ export function registerSnoozeHandlers(): void {
     if (alarm.name !== ALARMS.SNOOZE_EXPIRATION) {
       return;
     }
+    queueSnoozeSync();
+  });
+
+  // Chrome forgets the toolbar icon's badge and tooltip when it closes. Listening for startup
+  // wakes the background as Chrome opens, so a snooze that outlasted the restart is marked again.
+  chrome.runtime.onStartup.addListener(() => {
     queueSnoozeSync();
   });
 
