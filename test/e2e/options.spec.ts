@@ -137,6 +137,88 @@ test('creates, edits, and deletes a scheduled group with filters and exceptions'
   await expect(defaultGroupCard).toContainText('focus.example.com/docs');
 });
 
+test('sets a block page message for a group, the default group included', async ({
+  extensionPage,
+  page,
+}) => {
+  const workHours = {
+    id: 'work-hours',
+    name: 'Work Hours',
+    schedules: [{ daysOfWeek: [1, 2, 3, 4, 5], startTime: '09:00', endTime: '17:00' }],
+    is24x7: false,
+    enabled: true,
+  };
+  await page.goto(extensionPage(PAGES.OPTIONS));
+  await seedStorage(page, createStorageData({ groups: [defaultGroup, workHours] }));
+  await gotoOptions(extensionPage, page);
+
+  const groupModal = page.locator('#group-modal.active');
+  const message = groupModal.getByLabel('Block page message');
+  const status = page.locator('#status-message');
+  const readGroup = async (id: string): Promise<Record<string, unknown> | undefined> =>
+    (await readStorage(page))?.groups.find((group) => group.id === id) as
+      Record<string, unknown> | undefined;
+
+  // The default group's name and schedule are fixed, so its dialog has the message alone, and the
+  // group's name goes under the title in place of the name field.
+  await page.getByRole('button', { name: `Edit group ${defaultGroup.name}` }).click();
+  await expect(groupModal.getByRole('heading', { name: 'Edit group' })).toBeVisible();
+  await expect(groupModal.locator('#group-modal-subtitle')).toHaveText(defaultGroup.name);
+  await expect(groupModal).toHaveAccessibleDescription(defaultGroup.name);
+  await expect(groupModal.locator('#group-name')).toBeHidden();
+  await expect(groupModal.getByLabel('Always active (24/7)')).toBeHidden();
+  await expect(groupModal.locator('#schedules-container')).toBeHidden();
+  await expect(groupModal.locator('#delete-group')).toBeHidden();
+  await expect(message).toBeFocused();
+  await expect(message).toHaveValue('');
+  await expect(message).toHaveAttribute('maxlength', '120');
+  await expect(message).toHaveAccessibleDescription('Leave blank for the standard message.');
+  await message.fill('  Not now.  ');
+  await groupModal.getByRole('button', { name: 'Save' }).click();
+  await expect(status).toHaveText('Group saved.');
+  // Its name and schedule stay as they were, and the message is saved without the surrounding
+  // spaces.
+  expect(await readGroup(defaultGroup.id)).toMatchObject({
+    name: defaultGroup.name,
+    is24x7: true,
+    schedules: [],
+    blockPageMessage: 'Not now.',
+  });
+
+  // Any other group keeps its name and schedule fields, with the message under its name.
+  await page.getByRole('button', { name: 'Edit group Work Hours' }).click();
+  await expect(groupModal.locator('#group-modal-subtitle')).toBeHidden();
+  await expect(groupModal.locator('#group-name')).toHaveValue('Work Hours');
+  await expect(groupModal.locator('#schedules-container')).toBeVisible();
+  await expect(message).toHaveValue('');
+  await message.fill('Back to work.');
+  await groupModal.getByRole('button', { name: 'Save' }).click();
+  await expect(status).toHaveText('Group saved.');
+  expect(await readGroup(workHours.id)).toMatchObject({
+    name: 'Work Hours',
+    schedules: workHours.schedules,
+    blockPageMessage: 'Back to work.',
+  });
+
+  // Reopened, each dialog shows its own group's message, and clearing one removes it.
+  await page.getByRole('button', { name: 'Edit group Work Hours' }).click();
+  await expect(message).toHaveValue('Back to work.');
+  await message.fill('');
+  await groupModal.getByRole('button', { name: 'Save' }).click();
+  await expect(status).toHaveText('Group saved.');
+  expect(await readGroup(workHours.id)).not.toHaveProperty('blockPageMessage');
+  await page.getByRole('button', { name: `Edit group ${defaultGroup.name}` }).click();
+  await expect(message).toHaveValue('Not now.');
+
+  // A new group starts with no message, and with its name field back.
+  await groupModal.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'New group' }).click();
+  await expect(groupModal.getByRole('heading', { name: 'New group' })).toBeVisible();
+  await expect(groupModal.locator('#group-name')).toBeFocused();
+  await expect(groupModal.locator('#group-modal-subtitle')).toBeHidden();
+  await expect(message).toHaveValue('');
+});
+
 test('shows dialog errors inline and ties them to the field', async ({ extensionPage, page }) => {
   await gotoOptions(extensionPage, page);
 

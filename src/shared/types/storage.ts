@@ -24,6 +24,11 @@ export interface FilterGroup {
   readonly schedules: readonly TimeSchedule[];
   readonly is24x7: boolean;
   readonly enabled?: boolean;
+  /**
+   * Shown on the block page in place of the standard sentence when one of the group's filters
+   * blocks a page. Absent when the group has none.
+   */
+  readonly blockPageMessage?: string;
 }
 
 /**

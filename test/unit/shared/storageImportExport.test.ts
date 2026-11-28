@@ -193,6 +193,11 @@ describe('storage import/export', () => {
       error: 'Settings file contains invalid groups.',
     },
     {
+      label: 'a block page message that is not text',
+      file: { groups: [{ ...createDefaultGroup(), blockPageMessage: ['Back to work.'] }] },
+      error: 'Settings file contains invalid groups.',
+    },
+    {
       label: 'a snooze that is not an object',
       file: { filters: [], snooze: 'on' },
       error: 'Settings file contains an invalid snooze state.',
@@ -257,6 +262,22 @@ describe('storage import/export', () => {
         })
       )
     ).toThrow('Settings file contains an invalid block page details preference.');
+  });
+
+  it("keeps a group's block page message on export and import", () => {
+    const data = createSampleData();
+    const withMessage: StorageData = {
+      ...data,
+      groups: data.groups.map((group) =>
+        group.id === 'work-hours' ? { ...group, blockPageMessage: 'Back to work.' } : group
+      ),
+    };
+
+    const parsed = parseImportedData(serializeDataForExport(withMessage));
+
+    expect(parsed.groups.find((group) => group.id === 'work-hours')?.blockPageMessage).toBe(
+      'Back to work.'
+    );
   });
 
   it('preserves the expand block page details preference on import', () => {

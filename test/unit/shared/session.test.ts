@@ -75,6 +75,7 @@ describe('shared/api/session', () => {
         schedules: [{ daysOfWeek: [1], startTime: '09:00', endTime: '17:00' }],
         is24x7: false,
         enabled: true,
+        blockPageMessage: 'Back to work.',
       },
       effectiveState: {
         filterEnabled: true,
@@ -104,6 +105,7 @@ describe('shared/api/session', () => {
         schedules: [{ daysOfWeek: [1], startTime: '09:00', endTime: '17:00' }],
         is24x7: false,
         enabled: true,
+        blockPageMessage: 'Back to work.',
       },
       effectiveState: {
         filterEnabled: true,

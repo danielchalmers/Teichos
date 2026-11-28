@@ -66,6 +66,13 @@ h1 {
   font-size: var(--text-base);
   color: var(--text-secondary);
   text-wrap: balance;
+  /* A group's message is typed by hand and can hold an address with nowhere to break. */
+  overflow-wrap: anywhere;
+}
+
+/* Until the block is known, so a group's message never replaces the standard one in view. */
+.message[data-pending] {
+  visibility: hidden;
 }
 
 /* Shown only in preview, outside the collapsible details so it is visible before Learn more. The

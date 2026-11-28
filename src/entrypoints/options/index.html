@@ -550,11 +550,16 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="group-modal-title"
+      aria-describedby="group-modal-subtitle"
       aria-hidden="true"
     >
       <div class="modal-content dialog" tabindex="-1">
         <div class="dialog-header">
-          <h2 class="dialog-title" id="group-modal-title">New group</h2>
+          <div class="dialog-heading">
+            <h2 class="dialog-title" id="group-modal-title">New group</h2>
+            <!-- Names the default group, whose dialog has no name field. -->
+            <p class="dialog-subtitle" id="group-modal-subtitle" hidden></p>
+          </div>
           <button
             class="icon-button"
             id="close-group-modal"
@@ -576,7 +581,8 @@
           </button>
         </div>
         <form id="group-form" novalidate>
-          <div class="form-row">
+          <!-- The default group's name and schedule are fixed, so its dialog hides them. -->
+          <div class="form-row" id="group-name-row">
             <label class="field-label" for="group-name"
               >Name <span class="required-marker" aria-hidden="true">*</span></label
             >
@@ -588,7 +594,19 @@
               placeholder="e.g., Work Hours"
             />
           </div>
-          <div class="switch-field">
+          <div class="form-row">
+            <label class="field-label" for="group-message">Block page message</label>
+            <input
+              type="text"
+              id="group-message"
+              class="input"
+              maxlength="120"
+              placeholder="e.g., Back to work"
+              aria-describedby="group-message-hint"
+            />
+            <p class="field-hint" id="group-message-hint">Leave blank for the standard message.</p>
+          </div>
+          <div class="switch-field" id="group-24x7-row">
             <label for="group-24x7">Always active (24/7)</label>
             <span class="toggle">
               <input type="checkbox" id="group-24x7" />
