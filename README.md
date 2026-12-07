@@ -9,23 +9,32 @@ Teichos is a free, open-source website blocker for Chrome and other Chromium bro
 
 <img width="1280" height="720" alt="Teichos hero image" src="https://github.com/user-attachments/assets/c65b4a38-cfb7-431d-b461-211dd9dcbe7f" />
 
-## Features
+## ✨ Features
 
-- **Scheduled groups.** Sort filters into groups and give each one a schedule. Block social media during work hours, everything at bedtime, or a site around the clock.
-- **Flexible filters.** Block a whole site by its domain, subdomains included, or match text anywhere in the address, an exact URL, or a regular expression. Name each filter so your list stays readable.
-- **Exceptions.** Keep the pages you still need, like a specific playlist on an otherwise blocked YouTube.
-- **Blocks from the popup.** Block the site you're on without opening Settings: with no end, in the group of your choice, or as a temporary block that expires on its own.
-- **Snooze.** Pause all filtering for a set time when you genuinely need a break.
-- **A calm block page.** Give each group a message of its own to show there. See which filter caught the page, and continue anyway when you really mean to. It's a speed bump, not a brick wall.
-- **Private & synced.** Settings sync through your browser profile. There's no account, no analytics, and no third-party servers ([privacy policy](PRIVACY_POLICY.md)).
+- Group filters under their own schedules, such as blocking social media during work hours, distracting sites at bedtime, or a domain 24/7.
+- Match domains with plain text, exact URLs, or regular expressions, with optional labels to keep your list readable.
+- Add exceptions for pages you still need, like a specific YouTube playlist on an otherwise blocked domain.
+- Set temporary, auto-expiring blocks right from the toolbar popup.
+- Snooze all filtering for a set time when you need a break.
+- The block page shows which filter matched and lets you continue anyway when you mean to.
+- Settings sync through your browser profile, with no account, analytics, or third-party servers ([privacy policy](PRIVACY_POLICY.md)).
 
-## Get Teichos
+## 📦 Get Teichos
 
-**Chrome, Edge, Brave, and other Chromium browsers:**
+1. Install [from the Chrome Web Store](https://chromewebstore.google.com/detail/teichos-website-blocker/jgioiclbfmdjhonplpifidmmbadbadfa). On Edge or Brave, allow extensions from the Chrome Web Store when prompted.
+2. Pin the Teichos icon to your toolbar for quick access to temporary blocks and snooze.
+3. Right-click the icon and choose **Options** to set up your filters and schedules.
 
-1. Install [Teichos from the Chrome Web Store](https://chromewebstore.google.com/detail/teichos-page-blocker/jgioiclbfmdjhonplpifidmmbadbadfa). On Edge or Brave, allow extensions from the Chrome Web Store when prompted.
-2. Pin the Teichos icon to your toolbar for quick access to blocking the site you're on and to snooze.
-3. Set up your filters and schedules in **Settings**, which opens in a tab once Teichos is installed. To come back to it, click the gear in the popup.
+## 🚀 Quick start
+
+1. Open **Options** and click **New Filter**.
+2. Enter a URL pattern. Typing `reddit` is enough to block the whole site.
+3. Pick a group: **Always Active** blocks it 24/7, or create a group like "Work Hours" with its own days and times.
+4. Browse as usual. Matching pages are blocked before they load.
+
+## 🛠️ Development
+
+Teichos is built with [WXT](https://wxt.dev) and TypeScript as a Manifest V3 extension, and tested with Vitest and Playwright.
 
 **Build from source:**
 
@@ -37,19 +46,3 @@ npm run build
 ```
 
 Then load the unpacked extension: open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `.output/chrome-mv3`.
-
-To work on Teichos, `npm run dev` opens Chrome with it loaded and reloads it after each save.
-
-## Quick start
-
-To block the site you're on, click the Teichos icon, then **+**. Pick how long, or **No end**, and click **Block**.
-
-For schedules, exceptions and other kinds of filter:
-
-1. Open **Settings** (the gear in the popup) and pick a group: the default **24/7 (Always Active)** group blocks around the clock, or click **New group** to create one like "Work Hours" with its own days and times.
-2. Click **New filter** in that group and enter a site, like `reddit.com`. That blocks the whole site, including `old.reddit.com`, without touching other sites that happen to mention it.
-3. Browse as usual. Matching pages are blocked as soon as you open them.
-
-## Related
-
-[Dayboard](https://github.com/danielchalmers/Dayboard) replaces the new tab page with a board of small widgets: clocks, countdowns, notes, todos, and habits.
